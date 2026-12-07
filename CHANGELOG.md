@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-_(no unreleased changes yet)_
+### Fixed
+
+- **ShellCheck 0.12.0 no longer fails this repository's CI.** A test script had `grep -q` at the end of a pipe under `pipefail`: `grep -q` quits at the first match, the producer can then die of SIGPIPE, and the pipeline's exit code becomes a race (ShellCheck SC2337). It now reads the whole stream. The lint job runs ShellCheck 0.12.0 pinned by digest instead of `:stable`, so a new ShellCheck arrives as a refresh on a branch and not as a red main.
 
 ## [1.2.0] - 2026-11-14
 

@@ -70,7 +70,7 @@ hits_db="$(docker exec "$RUN-db" sh -c 'for f in /proc/[0-9]*/cmdline; do tr "\0
 docker exec "$RUN-db" psql -U mattermostdbuser mattermostdb -t -A -c "select pg_terminate_backend(pid) from pg_stat_activity where query like '%pg_sleep(90)%' and pid <> pg_backend_pid();" >/dev/null
 wait "$script"; rc=$?
 check "$([ -n "$held" ] && echo yes || echo no)" "the script's DELETE was seen waiting on the lock" "the script's DELETE was never seen running"
-check "$([ "$hits_host" = 0 ] && [ "$hits_db" = 0 ] && ! printf '%s' "$held" | grep -q 'PGPASSWORD=' && echo yes || echo no)" \
+check "$([ "$hits_host" = 0 ] && [ "$hits_db" = 0 ] && ! printf '%s' "$held" | grep 'PGPASSWORD=' >/dev/null && echo yes || echo no)" \
   "no command line on the host or in the database container carried the password while the script ran" \
   "the password was on a command line: host $hits_host, database container $hits_db, docker exec: $(printf '%s' "$held" | sed -E 's/(PGPASSWORD|MYSQL_PWD)=[^ ]*/\1=<hidden>/g' | cut -c1-120)"
 check "$([ "$rc" -eq 0 ] && echo yes || echo no)" "the script completes" "the script exited $rc"
